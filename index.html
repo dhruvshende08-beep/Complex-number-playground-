@@ -1,0 +1,1528 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Complex Number Playground | Engineering Mathematics-I (BSC12)</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'Fira Code', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#312e81',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.4);
+      border-radius: 9999px;
+    }
+
+    canvas {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Print optimization for lab/assignment submission */
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: white !important;
+        color: black !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200 antialiased">
+
+  <!-- Toast Notification Banner (Replaces alert()) -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="bg-slate-900 dark:bg-slate-800 text-white border border-slate-700 px-4 py-3 rounded-xl shadow-xl flex items-center gap-3 text-sm font-medium">
+      <span id="toast-icon" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+      <span id="toast-message">Action completed</span>
+    </div>
+  </div>
+
+  <!-- Top Academic Header -->
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- Title & Course Metadata -->
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center font-bold text-lg shadow-md shrink-0">
+            z
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+                Complex Number Playground
+              </h1>
+              <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
+                Module I • Mini Project
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-0.5">
+              Vidyalankar Institute of Technology (VIT), Mumbai • Engineering Mathematics-I (<span class="font-mono font-semibold text-slate-800 dark:text-slate-200">BSC12</span> | Scheme R-2026)
+            </p>
+          </div>
+        </div>
+
+        <!-- Student Badge + Theme Toggle -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+          <div class="flex items-center gap-2 bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 px-3 py-1.5 rounded-xl text-xs">
+            <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-slate-700 dark:text-slate-300">
+              <span class="font-semibold text-indigo-600 dark:text-indigo-400">Student:</span>
+              <span id="disp-student-name" class="font-medium">Dhruv Shende</span>
+              <span class="text-slate-400">|</span>
+              <span id="disp-student-roll" class="font-mono">26104A0044</span>
+              <span class="text-slate-400">|</span>
+              <span id="disp-student-div" class="font-medium">EXTC A</span>
+            </div>
+            <button onclick="toggleEditStudentModal()" title="Edit Student Submission Details" class="no-print ml-1 p-1 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-400 transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+              </svg>
+            </button>
+          </div>
+
+          <button id="theme-toggle" onclick="toggleTheme()" aria-label="Toggle Dark Mode" class="no-print p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 transition">
+            <!-- Sun Icon -->
+            <svg id="icon-sun" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+            <!-- Moon Icon -->
+            <svg id="icon-moon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="no-print flex items-center gap-1.5 overflow-x-auto pt-3 mt-3 border-t border-slate-100 dark:border-slate-800/80 text-xs sm:text-sm font-medium">
+        <button onclick="switchTab('playground')" id="tab-btn-playground" class="tab-btn px-3.5 py-2 rounded-xl bg-indigo-600 text-white shadow-sm whitespace-nowrap transition">
+          1. Interactive Converter & Argand Plane
+        </button>
+        <button onclick="switchTab('steps')" id="tab-btn-steps" class="tab-btn px-3.5 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap transition">
+          2. Step-by-Step Solution
+        </button>
+        <button onclick="switchTab('problems')" id="tab-btn-problems" class="tab-btn px-3.5 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap transition">
+          3. 5 Hand-Verified Class Problems
+        </button>
+        <button onclick="switchTab('theory')" id="tab-btn-theory" class="tab-btn px-3.5 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap transition">
+          4. Theory & Formulas
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Editable Student Info Modal -->
+  <div id="student-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+      <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-1">Student Submission Details</h3>
+      <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Customize your header details for Assignment-8 submission or printout.</p>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Student Name</label>
+          <input id="input-student-name" type="text" value="Dhruv Shende" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Roll Number</label>
+            <input id="input-student-roll" type="text" value="26104A0044" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Division</label>
+            <input id="input-student-div" type="text" value="EXTC A" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+      </div>
+      <div class="mt-5 flex justify-end gap-2">
+        <button onclick="toggleEditStudentModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">Cancel</button>
+        <button onclick="saveStudentDetails()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow">Save Details</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- =================================================================== -->
+    <!-- SECTION 1: INTERACTIVE CONVERTER & ARGAND PLANE                     -->
+    <!-- =================================================================== -->
+    <section id="section-playground" class="tab-section space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Left Column: Input Controls & Converted Outputs (7 cols on lg) -->
+        <div class="lg:col-span-7 space-y-6">
+
+          <!-- Input Card -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+              <div>
+                <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Input Complex Number</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Choose any representation or drag the vector directly on the Argand plane.</p>
+              </div>
+
+              <!-- Quick Preset Pills -->
+              <div class="flex flex-wrap gap-1.5">
+                <button onclick="setRectangular(1, Math.sqrt(3), '1 + i√3')" class="px-2.5 py-1 text-xs font-mono rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 hover:text-indigo-600 dark:hover:text-indigo-400 border border-slate-200 dark:border-slate-700 transition">1+i√3</button>
+                <button onclick="setRectangular(-3, 3, '-3 + 3i')" class="px-2.5 py-1 text-xs font-mono rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 hover:text-indigo-600 dark:hover:text-indigo-400 border border-slate-200 dark:border-slate-700 transition">-3+3i</button>
+                <button onclick="setRectangular(-Math.sqrt(3), -1, '-√3 - i')" class="px-2.5 py-1 text-xs font-mono rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 hover:text-indigo-600 dark:hover:text-indigo-400 border border-slate-200 dark:border-slate-700 transition">-√3-i</button>
+                <button onclick="setRectangular(4, -4, '4 - 4i')" class="px-2.5 py-1 text-xs font-mono rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 hover:text-indigo-600 dark:hover:text-indigo-400 border border-slate-200 dark:border-slate-700 transition">4-4i</button>
+              </div>
+            </div>
+
+            <!-- Form Mode Selector -->
+            <div class="grid grid-cols-3 gap-2 p-1 bg-slate-100 dark:bg-slate-800/90 rounded-xl mb-5">
+              <button onclick="setInputMode('rect')" id="mode-btn-rect" class="mode-btn py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm transition">
+                Rectangular <span class="hidden sm:inline font-mono text-xs opacity-75">(x + iy)</span>
+              </button>
+              <button onclick="setInputMode('polar')" id="mode-btn-polar" class="mode-btn py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">
+                Polar <span class="hidden sm:inline font-mono text-xs opacity-75">(r∠θ)</span>
+              </button>
+              <button onclick="setInputMode('exp')" id="mode-btn-exp" class="mode-btn py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">
+                Exponential <span class="hidden sm:inline font-mono text-xs opacity-75">(re<sup>iθ</sup>)</span>
+              </button>
+            </div>
+
+            <!-- Rectangular Input Fields -->
+            <div id="input-panel-rect" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="inp-x" class="flex items-center justify-between text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                  <span>Real Part <span class="font-mono text-indigo-600 dark:text-indigo-400">(x = Re(z))</span></span>
+                  <span class="text-[11px] text-slate-400">Horizontal axis</span>
+                </label>
+                <div class="relative">
+                  <input id="inp-x" type="number" step="any" value="3" oninput="onRectInput()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 font-mono text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                </div>
+              </div>
+              <div>
+                <label for="inp-y" class="flex items-center justify-between text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                  <span>Imaginary Part <span class="font-mono text-indigo-600 dark:text-indigo-400">(y = Im(z))</span></span>
+                  <span class="text-[11px] text-slate-400">Vertical axis</span>
+                </label>
+                <div class="relative">
+                  <input id="inp-y" type="number" step="any" value="4" oninput="onRectInput()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 font-mono text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Polar / Exponential Input Fields -->
+            <div id="input-panel-polar" class="hidden space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="inp-r" class="flex items-center justify-between text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                    <span>Modulus <span class="font-mono text-indigo-600 dark:text-indigo-400">(r = |z| ≥ 0)</span></span>
+                    <span class="text-[11px] text-slate-400">Distance from O</span>
+                  </label>
+                  <input id="inp-r" type="number" step="any" min="0" value="5" oninput="onPolarInput()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 font-mono text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                </div>
+                <div>
+                  <div class="flex items-center justify-between text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                    <label for="inp-theta">Argument <span class="font-mono text-indigo-600 dark:text-indigo-400">(θ)</span></label>
+                    <div class="inline-flex rounded-lg bg-slate-100 dark:bg-slate-800 p-0.5 border border-slate-200 dark:border-slate-700">
+                      <button type="button" onclick="setAngleUnit('deg')" id="unit-deg" class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-indigo-600 text-white transition">DEG (°)</button>
+                      <button type="button" onclick="setAngleUnit('rad')" id="unit-rad" class="px-2 py-0.5 rounded-md text-[11px] font-bold text-slate-600 dark:text-slate-400 transition">RAD</button>
+                    </div>
+                  </div>
+                  <input id="inp-theta" type="number" step="any" value="53.1301" oninput="onPolarInput()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 font-mono text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                </div>
+              </div>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">
+                Note: Angles outside <span class="font-mono">(-180°, 180°]</span> or <span class="font-mono">(-π, π]</span> are automatically normalized to the Principal Argument <span class="font-mono">Arg(z)</span>.
+              </p>
+            </div>
+          </div>
+
+          <!-- Converted Representations Output Card -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Equivalent Representations</h2>
+              <span id="badge-location" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                Quadrant I
+              </span>
+            </div>
+
+            <!-- 3 Primary Forms Grid -->
+            <div class="space-y-3">
+              <!-- Rectangular -->
+              <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">1. Rectangular Form (Cartesian)</div>
+                  <div id="out-rect" class="font-mono text-sm sm:text-base font-bold text-slate-900 dark:text-white mt-0.5 break-all">z = 3 + 4i</div>
+                </div>
+                <button onclick="copyText('out-rect')" class="no-print shrink-0 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition">Copy</button>
+              </div>
+
+              <!-- Polar -->
+              <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">2. Polar Form (Trigonometric)</div>
+                  <div id="out-polar-deg" class="font-mono text-sm sm:text-base font-bold text-indigo-600 dark:text-indigo-400 mt-0.5 break-all">z = 5(cos 53.13° + i sin 53.13°)</div>
+                  <div id="out-polar-rad" class="font-mono text-xs text-slate-600 dark:text-slate-400 mt-0.5 break-all">z = 5(cos 0.9273 + i sin 0.9273)</div>
+                </div>
+                <button onclick="copyText('out-polar-deg')" class="no-print shrink-0 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition">Copy</button>
+              </div>
+
+              <!-- Exponential -->
+              <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">3. Exponential Form (Euler's Form)</div>
+                  <div id="out-exp-rad" class="font-mono text-sm sm:text-base font-bold text-violet-600 dark:text-violet-400 mt-0.5 break-all">z = 5 · e^(i · 0.9273)</div>
+                  <div id="out-exp-pi" class="font-mono text-xs text-slate-600 dark:text-slate-400 mt-0.5 break-all">z = 5 · e^(i · 0.2952π)</div>
+                </div>
+                <button onclick="copyText('out-exp-rad')" class="no-print shrink-0 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition">Copy</button>
+              </div>
+            </div>
+
+            <!-- Key Complex Properties Grid -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+              <div class="p-3 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/50">
+                <div class="text-[11px] font-semibold text-indigo-700 dark:text-indigo-300">Modulus |z| = r</div>
+                <div id="prop-mod" class="font-mono text-sm font-bold text-slate-900 dark:text-white mt-1">5</div>
+              </div>
+              <div class="p-3 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-100 dark:border-amber-900/50">
+                <div class="text-[11px] font-semibold text-amber-700 dark:text-amber-300">Principal Arg(z)</div>
+                <div id="prop-arg" class="font-mono text-sm font-bold text-slate-900 dark:text-white mt-1">53.13° / 0.93 rad</div>
+              </div>
+              <div class="p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-100 dark:border-emerald-900/50">
+                <div class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">Conjugate (z̄)</div>
+                <div id="prop-conj" class="font-mono text-sm font-bold text-slate-900 dark:text-white mt-1">3 - 4i</div>
+              </div>
+              <div class="p-3 rounded-xl bg-rose-50/70 dark:bg-rose-950/30 border border-rose-100 dark:border-rose-900/50">
+                <div class="text-[11px] font-semibold text-rose-700 dark:text-rose-300">Inverse (z⁻¹)</div>
+                <div id="prop-inv" class="font-mono text-sm font-bold text-slate-900 dark:text-white mt-1">0.12 - 0.16i</div>
+              </div>
+            </div>
+
+            <div class="pt-1 flex justify-end">
+              <button onclick="switchTab('steps')" class="no-print inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
+                View Complete Step-by-Step Mathematical Derivation →
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Interactive Argand Plane Canvas (5 cols on lg) -->
+        <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-6 flex flex-col">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Interactive Argand Plane</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Click or drag anywhere on the plane to move <span class="font-mono font-semibold">z</span></p>
+            </div>
+
+            <!-- Canvas Overlays Toggle -->
+            <div class="flex items-center gap-2">
+              <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer bg-slate-100 dark:bg-slate-800 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700">
+                <input id="toggle-conjugate" type="checkbox" onchange="drawArgandPlane()" class="rounded text-indigo-600 focus:ring-indigo-500" />
+                <span>Show <span class="font-mono">z̄</span></span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer bg-slate-100 dark:bg-slate-800 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700">
+                <input id="toggle-snap" type="checkbox" checked class="rounded text-indigo-600 focus:ring-indigo-500" />
+                <span>Snap 0.5</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Responsive Square Canvas Container -->
+          <div id="canvas-wrapper" class="relative w-full aspect-square max-h-[440px] mx-auto rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950">
+            <canvas id="argand-canvas" class="w-full h-full block cursor-crosshair"></canvas>
+          </div>
+
+          <!-- Legend Footer -->
+          <div class="mt-3.5 pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600 dark:text-slate-400">
+            <div class="flex items-center gap-3">
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span> Vector z = (x, y)</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Angle θ = Arg(z)</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Conjugate z̄</span>
+            </div>
+            <span id="canvas-scale-label" class="font-mono text-slate-500">Range: ±6 units</span>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 2: STEP-BY-STEP SOLUTION BREAKDOWN                           -->
+    <!-- =================================================================== -->
+    <section id="section-steps" class="tab-section hidden space-y-6">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-7">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 mb-5 border-b border-slate-200 dark:border-slate-800">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Live Mathematical Working</span>
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white mt-0.5">Step-by-Step Conversion Solution</h2>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">Automatically generated exam-style steps for the currently active complex number.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="switchTab('playground')" class="no-print px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+              ← Change Input Value
+            </button>
+            <button onclick="window.print()" class="no-print px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">
+              Print Solution
+            </button>
+          </div>
+        </div>
+
+        <!-- Dynamic Step Cards Container -->
+        <div id="steps-container" class="space-y-4">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 3: 5 HAND-VERIFIED CLASS WORK PROBLEMS                      -->
+    <!-- =================================================================== -->
+    <section id="section-problems" class="tab-section hidden space-y-6">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-7">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 mb-5 border-b border-slate-200 dark:border-slate-800">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Assignment-8 Validation Requirement</span>
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white mt-0.5">5 Class Work Problems (Hand-Verified Test Suite)</h2>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+              Tested across all four quadrants and polar-to-rectangular conversions. Click <strong>"Load into Playground"</strong> to verify live output and Argand plot.
+            </p>
+          </div>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-xs font-semibold shrink-0">
+            ✓ 5/5 Hand-Checked & Verified
+          </span>
+        </div>
+
+        <div id="problems-list" class="space-y-4">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 4: SHORT THEORY & FORMULAS                                  -->
+    <!-- =================================================================== -->
+    <section id="section-theory" class="tab-section hidden space-y-6">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Card 1: Rectangular Form -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-6">
+          <div class="w-9 h-9 rounded-xl bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 font-bold flex items-center justify-center mb-3">01</div>
+          <h3 class="text-base font-bold text-slate-900 dark:text-white mb-2">Rectangular (Cartesian) Form</h3>
+          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-3">
+            A complex number <span class="font-mono font-semibold text-slate-800 dark:text-slate-200">z</span> is represented as an ordered pair of real numbers on the Argand plane:
+          </p>
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 font-mono text-xs sm:text-sm font-semibold text-center text-indigo-600 dark:text-indigo-400 border border-slate-200 dark:border-slate-700">
+            z = x + iy, &nbsp; where i = √(-1)
+          </div>
+          <ul class="mt-3 space-y-1.5 text-xs text-slate-600 dark:text-slate-400">
+            <li>• <strong class="text-slate-800 dark:text-slate-200">x = Re(z):</strong> Real part (horizontal axis)</li>
+            <li>• <strong class="text-slate-800 dark:text-slate-200">y = Im(z):</strong> Imaginary part (vertical axis)</li>
+            <li>• <strong class="text-slate-800 dark:text-slate-200">z̄ = x - iy:</strong> Complex conjugate (reflection across real axis)</li>
+          </ul>
+        </div>
+
+        <!-- Card 2: Polar Form -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-6">
+          <div class="w-9 h-9 rounded-xl bg-amber-100 dark:bg-amber-950 text-amber-600 dark:text-amber-400 font-bold flex items-center justify-center mb-3">02</div>
+          <h3 class="text-base font-bold text-slate-900 dark:text-white mb-2">Polar (Trigonometric) Form</h3>
+          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-3">
+            Substituting <span class="font-mono">x = r cos θ</span> and <span class="font-mono">y = r sin θ</span> expresses <span class="font-mono">z</span> using distance and angle:
+          </p>
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 font-mono text-xs sm:text-sm font-semibold text-center text-amber-600 dark:text-amber-400 border border-slate-200 dark:border-slate-700">
+            z = r(cos θ + i sin θ)
+          </div>
+          <ul class="mt-3 space-y-1.5 text-xs text-slate-600 dark:text-slate-400">
+            <li>• <strong class="text-slate-800 dark:text-slate-200">Modulus:</strong> <span class="font-mono">r = |z| = √(x² + y²) ≥ 0</span></li>
+            <li>• <strong class="text-slate-800 dark:text-slate-200">Principal Argument:</strong> <span class="font-mono">θ = Arg(z) ∈ (-π, π]</span></li>
+            <li>• <strong class="text-slate-800 dark:text-slate-200">General Argument:</strong> <span class="font-mono">arg(z) = θ + 2kπ, k ∈ ℤ</span></li>
+          </ul>
+        </div>
+
+        <!-- Card 3: Exponential Form -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-6">
+          <div class="w-9 h-9 rounded-xl bg-violet-100 dark:bg-violet-950 text-violet-600 dark:text-violet-400 font-bold flex items-center justify-center mb-3">03</div>
+          <h3 class="text-base font-bold text-slate-900 dark:text-white mb-2">Exponential Form (Euler's Identity)</h3>
+          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-3">
+            Using Euler's formula <span class="font-mono">e^(iθ) = cos θ + i sin θ</span> (with <span class="font-mono">θ</span> strictly in radians):
+          </p>
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 font-mono text-xs sm:text-sm font-semibold text-center text-violet-600 dark:text-violet-400 border border-slate-200 dark:border-slate-700">
+            z = r · e^(iθ)
+          </div>
+          <ul class="mt-3 space-y-1.5 text-xs text-slate-600 dark:text-slate-400">
+            <li>• Simplifies multiplication: <span class="font-mono">z₁z₂ = r₁r₂ e^(i(θ₁+θ₂))</span></li>
+            <li>• Simplifies division: <span class="font-mono">z₁/z₂ = (r₁/r₂) e^(i(θ₁-θ₂))</span></li>
+            <li>• Foundation for De Moivre's Theorem: <span class="font-mono">zⁿ = rⁿ e^(inθ)</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Quadrant Rules Table -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-6">
+        <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white mb-1">Principal Argument θ = Arg(z) Quadrant Rules</h3>
+        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mb-4">
+          Let <span class="font-mono font-semibold text-slate-800 dark:text-slate-200">α = tan⁻¹(|y / x|)</span> be the acute reference angle (<span class="font-mono">0 &lt; α &lt; π/2</span>). Adjust <span class="font-mono">θ</span> according to the quadrant of <span class="font-mono">(x, y)</span>:
+        </p>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300">
+                <th class="py-3 px-4 font-bold rounded-tl-xl">Location / Quadrant</th>
+                <th class="py-3 px-4 font-bold">Sign of (x, y)</th>
+                <th class="py-3 px-4 font-bold">Principal Argument θ (Radians)</th>
+                <th class="py-3 px-4 font-bold rounded-tr-xl">Principal Argument θ (Degrees)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 dark:divide-slate-800 font-mono">
+              <tr>
+                <td class="py-3 px-4 font-sans font-semibold text-emerald-600 dark:text-emerald-400">Quadrant I</td>
+                <td class="py-3 px-4">x &gt; 0, y &gt; 0</td>
+                <td class="py-3 px-4">θ = α</td>
+                <td class="py-3 px-4">0° &lt; θ &lt; 90°</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-sans font-semibold text-indigo-600 dark:text-indigo-400">Quadrant II</td>
+                <td class="py-3 px-4">x &lt; 0, y &gt; 0</td>
+                <td class="py-3 px-4">θ = π - α</td>
+                <td class="py-3 px-4">90° &lt; θ &lt; 180°</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-sans font-semibold text-amber-600 dark:text-amber-400">Quadrant III</td>
+                <td class="py-3 px-4">x &lt; 0, y &lt; 0</td>
+                <td class="py-3 px-4">θ = -(π - α) = α - π</td>
+                <td class="py-3 px-4">-180° &lt; θ &lt; -90°</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-sans font-semibold text-rose-600 dark:text-rose-400">Quadrant IV</td>
+                <td class="py-3 px-4">x &gt; 0, y &lt; 0</td>
+                <td class="py-3 px-4">θ = -α</td>
+                <td class="py-3 px-4">-90° &lt; θ &lt; 0°</td>
+              </tr>
+              <tr class="bg-slate-50/60 dark:bg-slate-800/30">
+                <td class="py-2.5 px-4 font-sans font-medium">Positive / Negative Real Axis</td>
+                <td class="py-2.5 px-4">y = 0, x &gt; 0 / x &lt; 0</td>
+                <td class="py-2.5 px-4">θ = 0 / θ = π</td>
+                <td class="py-2.5 px-4">0° / 180°</td>
+              </tr>
+              <tr class="bg-slate-50/60 dark:bg-slate-800/30">
+                <td class="py-2.5 px-4 font-sans font-medium">Positive / Negative Imag Axis</td>
+                <td class="py-2.5 px-4">x = 0, y &gt; 0 / y &lt; 0</td>
+                <td class="py-2.5 px-4">θ = π/2 / θ = -π/2</td>
+                <td class="py-2.5 px-4">90° / -90°</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Academic Footer -->
+  <footer class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-4 px-4 sm:px-6 lg:px-8 mt-auto">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+      <div>
+        <strong>Assignment-8 Mini Project</strong> • Engineering Mathematics-I (BSC12) • Vidyalankar Institute of Technology (VIT), Mumbai
+      </div>
+      <div>
+        All computations verified against analytical complex analysis rules.
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT APPLICATION LOGIC                                          -->
+  <!-- ===================================================================== -->
+  <script>
+    // =========================================================================
+    // 1. GLOBAL STATE
+    // =========================================================================
+    const state = {
+      x: 3,
+      y: 4,
+      r: 5,
+      thetaRad: Math.atan2(4, 3), // Principal argument in (-pi, pi]
+      inputMode: 'rect',          // 'rect' | 'polar' | 'exp'
+      angleUnit: 'deg',           // 'deg' | 'rad'
+      isDragging: false,
+      canvasRange: 6,
+      exactLabelHint: null        // Optional exact symbolic note (e.g., for presets)
+    };
+
+    const EPS = 1e-10;
+
+    // 5 Hand-Verified Class Work Problems (VIT Engineering Mathematics-I)
+    const CLASS_WORK_PROBLEMS = [
+      {
+        id: 1,
+        title: "Quadrant I — Standard Surd Form",
+        tag: "Quadrant I • Rect → Polar/Exp",
+        statement: "Express z = 1 + i√3 in Polar and Exponential forms.",
+        mode: "rect",
+        x: 1,
+        y: Math.sqrt(3),
+        handSummary: {
+          r: "√(1² + (√3)²) = √(1 + 3) = 2",
+          theta: "α = tan⁻¹(√3 / 1) = π/3 rad (60°). Since x > 0, y > 0 (Q1), θ = π/3 rad = 60°.",
+          polar: "z = 2(cos 60° + i sin 60°) = 2(cos(π/3) + i sin(π/3))",
+          exp: "z = 2e^(iπ/3)"
+        }
+      },
+      {
+        id: 2,
+        title: "Quadrant II — Negative Real, Positive Imaginary",
+        tag: "Quadrant II • Rect → Polar/Exp",
+        statement: "Find the modulus, principal argument, polar form, and exponential form of z = -3 + 3i.",
+        mode: "rect",
+        x: -3,
+        y: 3,
+        handSummary: {
+          r: "√((-3)² + 3²) = √(9 + 9) = √18 = 3√2 ≈ 4.2426",
+          theta: "α = tan⁻¹(|3 / -3|) = tan⁻¹(1) = π/4 (45°). In Q2: θ = π - π/4 = 3π/4 rad (135°).",
+          polar: "z = 3√2(cos 135° + i sin 135°) = 3√2(cos(3π/4) + i sin(3π/4))",
+          exp: "z = 3√2 · e^(i3π/4)"
+        }
+      },
+      {
+        id: 3,
+        title: "Quadrant III — Principal Argument Quadrant Adjustment",
+        tag: "Quadrant III • Rect → Polar/Exp",
+        statement: "Convert z = -√3 - i into Polar and Exponential forms using the principal argument (-π, π].",
+        mode: "rect",
+        x: -Math.sqrt(3),
+        y: -1,
+        handSummary: {
+          r: "√((-√3)² + (-1)²) = √(3 + 1) = 2",
+          theta: "α = tan⁻¹(|-1 / -√3|) = tan⁻¹(1/√3) = π/6 (30°). In Q3: θ = -(π - π/6) = -5π/6 rad (-150°).",
+          polar: "z = 2(cos(-150°) + i sin(-150°)) = 2(cos(-5π/6) + i sin(-5π/6))",
+          exp: "z = 2e^(-i5π/6)"
+        }
+      },
+      {
+        id: 4,
+        title: "Quadrant IV — Positive Real, Negative Imaginary",
+        tag: "Quadrant IV • Rect → Polar/Exp",
+        statement: "Determine the polar and exponential representations of z = 4 - 4i.",
+        mode: "rect",
+        x: 4,
+        y: -4,
+        handSummary: {
+          r: "√(4² + (-4)²) = √(16 + 16) = √32 = 4√2 ≈ 5.6569",
+          theta: "α = tan⁻¹(|-4 / 4|) = tan⁻¹(1) = π/4 (45°). In Q4: θ = -α = -π/4 rad (-45°).",
+          polar: "z = 4√2(cos(-45°) + i sin(-45°)) = 4√2(cos(-π/4) + i sin(-π/4))",
+          exp: "z = 4√2 · e^(-iπ/4)"
+        }
+      },
+      {
+        id: 5,
+        title: "Polar to Rectangular Conversion",
+        tag: "Quadrant II • Polar → Rect",
+        statement: "Convert z = 6(cos 120° + i sin 120°) into Cartesian (rectangular) form x + iy.",
+        mode: "polar",
+        r: 6,
+        thetaDeg: 120,
+        handSummary: {
+          r: "Given r = 6 and θ = 120° = 2π/3 rad.",
+          theta: "x = r cos θ = 6 cos(120°) = 6 × (-1/2) = -3;   y = r sin θ = 6 sin(120°) = 6 × (√3/2) = 3√3 ≈ 5.1962.",
+          polar: "z = -3 + 3√3 i  (≈ -3 + 5.1962i)",
+          exp: "z = 6e^(i2π/3)"
+        }
+      }
+    ];
+
+    // =========================================================================
+    // 2. MATH HELPER UTILITIES
+    // =========================================================================
+    function cleanZero(val) {
+      return Math.abs(val) < EPS ? 0 : val;
+    }
+
+    function fmtNum(val, decimals = 4) {
+      val = cleanZero(val);
+      if (Number.isInteger(val)) return val.toString();
+      return parseFloat(val.toFixed(decimals)).toString();
+    }
+
+    // Normalize any angle in radians to principal range (-pi, pi]
+    function normalizeAngleRad(rad) {
+      let a = rad % (2 * Math.PI);
+      if (a <= -Math.PI) a += 2 * Math.PI;
+      if (a > Math.PI) a -= 2 * Math.PI;
+      // Handle -pi -> +pi convention for principal argument (-pi, pi]
+      if (Math.abs(a + Math.PI) < EPS) a = Math.PI;
+      return cleanZero(a);
+    }
+
+    function radToDeg(rad) {
+      return cleanZero((rad * 180) / Math.PI);
+    }
+
+    function degToRad(deg) {
+      return cleanZero((deg * Math.PI) / 180);
+    }
+
+    function formatComplexRect(x, y, decimals = 4) {
+      x = cleanZero(x);
+      y = cleanZero(y);
+      if (x === 0 && y === 0) return "0";
+      const xStr = fmtNum(x, decimals);
+      const absY = Math.abs(y);
+      const yStr = absY === 1 ? "" : fmtNum(absY, decimals);
+
+      if (x === 0) {
+        return y < 0 ? `-${yStr}i` : `${yStr}i`;
+      }
+      if (y === 0) {
+        return xStr;
+      }
+      const sign = y < 0 ? "-" : "+";
+      return `${xStr} ${sign} ${yStr}i`;
+    }
+
+    function getLocationInfo(x, y) {
+      x = cleanZero(x);
+      y = cleanZero(y);
+      if (x === 0 && y === 0) {
+        return { label: "Origin (0, 0)", type: "origin", badgeClass: "bg-slate-200 text-slate-800 dark:bg-slate-800 dark:text-slate-200" };
+      }
+      if (y === 0 && x > 0) {
+        return { label: "Positive Real Axis (+Re)", type: "axis_pos_x", badgeClass: "bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-300" };
+      }
+      if (y === 0 && x < 0) {
+        return { label: "Negative Real Axis (-Re)", type: "axis_neg_x", badgeClass: "bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-300" };
+      }
+      if (x === 0 && y > 0) {
+        return { label: "Positive Imaginary Axis (+Im)", type: "axis_pos_y", badgeClass: "bg-purple-100 text-purple-800 dark:bg-purple-950 dark:text-purple-300" };
+      }
+      if (x === 0 && y < 0) {
+        return { label: "Negative Imaginary Axis (-Im)", type: "axis_neg_y", badgeClass: "bg-purple-100 text-purple-800 dark:bg-purple-950 dark:text-purple-300" };
+      }
+      if (x > 0 && y > 0) {
+        return { label: "Quadrant I (+, +)", type: "Q1", badgeClass: "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300" };
+      }
+      if (x < 0 && y > 0) {
+        return { label: "Quadrant II (-, +)", type: "Q2", badgeClass: "bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300" };
+      }
+      if (x < 0 && y < 0) {
+        return { label: "Quadrant III (-, -)", type: "Q3", badgeClass: "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300" };
+      }
+      return { label: "Quadrant IV (+, -)", type: "Q4", badgeClass: "bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300" };
+    }
+
+    // =========================================================================
+    // 3. INPUT SYNCHRONIZATION & CONVERSION ENGINE
+    // =========================================================================
+    function setInputMode(mode) {
+      state.inputMode = mode;
+
+      // Update mode tab buttons
+      ['rect', 'polar', 'exp'].forEach(m => {
+        const btn = document.getElementById(`mode-btn-${m}`);
+        if (m === mode) {
+          btn.className = "mode-btn py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm transition";
+        } else {
+          btn.className = "mode-btn py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition";
+        }
+      });
+
+      const rectPanel = document.getElementById('input-panel-rect');
+      const polarPanel = document.getElementById('input-panel-polar');
+
+      if (mode === 'rect') {
+        rectPanel.classList.remove('hidden');
+        polarPanel.classList.add('hidden');
+      } else {
+        rectPanel.classList.add('hidden');
+        polarPanel.classList.remove('hidden');
+      }
+
+      syncInputsFromState();
+      renderStepByStep();
+    }
+
+    function setAngleUnit(unit) {
+      if (state.angleUnit === unit) return;
+      state.angleUnit = unit;
+
+      const degBtn = document.getElementById('unit-deg');
+      const radBtn = document.getElementById('unit-rad');
+
+      if (unit === 'deg') {
+        degBtn.className = "px-2 py-0.5 rounded-md text-[11px] font-bold bg-indigo-600 text-white transition";
+        radBtn.className = "px-2 py-0.5 rounded-md text-[11px] font-bold text-slate-600 dark:text-slate-400 transition";
+      } else {
+        radBtn.className = "px-2 py-0.5 rounded-md text-[11px] font-bold bg-indigo-600 text-white transition";
+        degBtn.className = "px-2 py-0.5 rounded-md text-[11px] font-bold text-slate-600 dark:text-slate-400 transition";
+      }
+
+      syncInputsFromState();
+    }
+
+    function syncInputsFromState() {
+      document.getElementById('inp-x').value = fmtNum(state.x, 4);
+      document.getElementById('inp-y').value = fmtNum(state.y, 4);
+      document.getElementById('inp-r').value = fmtNum(state.r, 4);
+      const angleVal = state.angleUnit === 'deg' ? radToDeg(state.thetaRad) : state.thetaRad;
+      document.getElementById('inp-theta').value = fmtNum(angleVal, 4);
+    }
+
+    function onRectInput() {
+      const rawX = parseFloat(document.getElementById('inp-x').value);
+      const rawY = parseFloat(document.getElementById('inp-y').value);
+      const x = isNaN(rawX) ? 0 : rawX;
+      const y = isNaN(rawY) ? 0 : rawY;
+
+      state.exactLabelHint = null;
+      updateFromRectangular(x, y, false);
+    }
+
+    function onPolarInput() {
+      const rawR = parseFloat(document.getElementById('inp-r').value);
+      const rawTheta = parseFloat(document.getElementById('inp-theta').value);
+
+      let r = isNaN(rawR) ? 0 : rawR;
+      if (r < 0) {
+        r = 0;
+        document.getElementById('inp-r').value = 0;
+      }
+      const thetaInput = isNaN(rawTheta) ? 0 : rawTheta;
+      const thetaRad = state.angleUnit === 'deg' ? degToRad(thetaInput) : thetaInput;
+
+      state.exactLabelHint = null;
+      updateFromPolar(r, thetaRad, false);
+    }
+
+    function updateFromRectangular(x, y, syncFields = true) {
+      state.x = cleanZero(x);
+      state.y = cleanZero(y);
+      state.r = cleanZero(Math.hypot(state.x, state.y));
+      state.thetaRad = state.r === 0 ? 0 : normalizeAngleRad(Math.atan2(state.y, state.x));
+
+      if (syncFields) syncInputsFromState();
+      updateOutputsAndVisuals();
+    }
+
+    function updateFromPolar(r, thetaRad, syncFields = true) {
+      state.r = cleanZero(Math.max(0, r));
+      state.thetaRad = state.r === 0 ? 0 : normalizeAngleRad(thetaRad);
+      state.x = cleanZero(state.r * Math.cos(state.thetaRad));
+      state.y = cleanZero(state.r * Math.sin(state.thetaRad));
+
+      if (syncFields) syncInputsFromState();
+      updateOutputsAndVisuals();
+    }
+
+    function setRectangular(x, y, hint = null) {
+      state.exactLabelHint = hint;
+      setInputMode('rect');
+      updateFromRectangular(x, y, true);
+      showToast(`Loaded z = ${hint || formatComplexRect(x, y)}`);
+    }
+
+    function updateOutputsAndVisuals() {
+      const { x, y, r, thetaRad } = state;
+      const thetaDeg = radToDeg(thetaRad);
+
+      // 1. Location Badge
+      const loc = getLocationInfo(x, y);
+      const badge = document.getElementById('badge-location');
+      badge.textContent = loc.label;
+      badge.className = `px-2.5 py-1 rounded-full text-xs font-semibold border border-current/20 ${loc.badgeClass}`;
+
+      // 2. Rectangular Form
+      const rectStr = formatComplexRect(x, y, 4);
+      document.getElementById('out-rect').textContent = `z = ${rectStr}`;
+
+      // 3. Polar Form (Degrees & Radians)
+      const rStr = fmtNum(r, 4);
+      const degStr = `${fmtNum(thetaDeg, 2)}°`;
+      const radStr = fmtNum(thetaRad, 4);
+
+      if (r === 0) {
+        document.getElementById('out-polar-deg').textContent = `z = 0 (Argument undefined at origin)`;
+        document.getElementById('out-polar-rad').textContent = `z = 0`;
+        document.getElementById('out-exp-rad').textContent = `z = 0`;
+        document.getElementById('out-exp-pi').textContent = `Modulus r = 0`;
+      } else {
+        document.getElementById('out-polar-deg').textContent = `z = ${rStr}(cos(${degStr}) + i sin(${degStr}))`;
+        document.getElementById('out-polar-rad').textContent = `z = ${rStr}(cos(${radStr}) + i sin(${radStr}))`;
+
+        // 4. Exponential Form
+        const expSign = thetaRad < 0 ? "-" : "";
+        const absRadStr = fmtNum(Math.abs(thetaRad), 4);
+        const piMultiple = Math.abs(thetaRad / Math.PI);
+        const piStr = fmtNum(piMultiple, 4);
+
+        document.getElementById('out-exp-rad').textContent = `z = ${rStr} · e^(${expSign}i · ${absRadStr})`;
+        document.getElementById('out-exp-pi').textContent = `z = ${rStr} · e^(${expSign}i · ${piStr}π)`;
+      }
+
+      // 5. Key Properties
+      document.getElementById('prop-mod').textContent = rStr;
+      document.getElementById('prop-arg').textContent = r === 0 ? "Undefined (0)" : `${degStr} / ${radStr} rad`;
+      document.getElementById('prop-conj').textContent = formatComplexRect(x, -y, 4);
+
+      if (r === 0) {
+        document.getElementById('prop-inv').textContent = "Undefined (1/0)";
+      } else {
+        const denom = x * x + y * y;
+        const invX = x / denom;
+        const invY = -y / denom;
+        document.getElementById('prop-inv').textContent = formatComplexRect(invX, invY, 4);
+      }
+
+      // 6. Refresh Steps & Canvas
+      renderStepByStep();
+      drawArgandPlane();
+    }
+
+    // =========================================================================
+    // 4. STEP-BY-STEP MATHEMATICAL WORKING GENERATOR
+    // =========================================================================
+    function renderStepByStep() {
+      const container = document.getElementById('steps-container');
+      const { x, y, r, thetaRad, inputMode } = state;
+      const thetaDeg = radToDeg(thetaRad);
+      const loc = getLocationInfo(x, y);
+
+      let html = '';
+
+      if (inputMode === 'rect') {
+        // RECTANGULAR -> POLAR & EXPONENTIAL STEPS
+        const x2 = cleanZero(x * x);
+        const y2 = cleanZero(y * y);
+        const sumSq = cleanZero(x2 + y2);
+
+        html += buildStepCard(
+          "Step 1",
+          "Identify Real & Imaginary Components and Quadrant",
+          `Given complex number in Cartesian form: <span class="font-mono font-bold text-indigo-600 dark:text-indigo-400">z = ${formatComplexRect(x, y)}</span><br/>
+           • Real part: <span class="font-mono font-semibold">x = ${fmtNum(x)}</span><br/>
+           • Imaginary part: <span class="font-mono font-semibold">y = ${fmtNum(y)}</span><br/>
+           • Geometric position on Argand Plane: <strong class="text-slate-900 dark:text-white">${loc.label}</strong>`
+        );
+
+        html += buildStepCard(
+          "Step 2",
+          "Calculate Modulus r = |z|",
+          `Using the Euclidean distance formula <span class="font-mono">r = √(x² + y²)</span>:<br/>
+           <div class="mt-2 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 font-mono text-xs sm:text-sm space-y-1 border border-slate-200/70 dark:border-slate-700/70">
+             <div>r = √((${fmtNum(x)})² + (${fmtNum(y)})²)</div>
+             <div>r = √(${fmtNum(x2)} + ${fmtNum(y2)}) = √(${fmtNum(sumSq)})</div>
+             <div class="font-bold text-indigo-600 dark:text-indigo-400">r = ${fmtNum(r, 4)}</div>
+           </div>`
+        );
+
+        // Step 3 & 4: Reference Angle & Quadrant Rule
+        let argExplanation = '';
+        if (r === 0) {
+          argExplanation = `Since <span class="font-mono">x = 0</span> and <span class="font-mono">y = 0</span>, the point lies at the Origin <span class="font-mono">O(0, 0)</span>, so the argument <span class="font-mono">θ</span> is indeterminate/undefined.`;
+        } else if (x === 0 && y > 0) {
+          argExplanation = `Since <span class="font-mono">x = 0</span> and <span class="font-mono">y &gt; 0</span>, <span class="font-mono">z</span> lies on the <strong>Positive Imaginary Axis</strong>.<br/>
+          Therefore, Principal Argument <span class="font-mono font-bold text-amber-600 dark:text-amber-400">θ = π/2 rad = 90°</span>.`;
+        } else if (x === 0 && y < 0) {
+          argExplanation = `Since <span class="font-mono">x = 0</span> and <span class="font-mono">y &lt; 0</span>, <span class="font-mono">z</span> lies on the <strong>Negative Imaginary Axis</strong>.<br/>
+          Therefore, Principal Argument <span class="font-mono font-bold text-amber-600 dark:text-amber-400">θ = -π/2 rad = -90°</span>.`;
+        } else if (y === 0 && x > 0) {
+          argExplanation = `Since <span class="font-mono">y = 0</span> and <span class="font-mono">x &gt; 0</span>, <span class="font-mono">z</span> lies on the <strong>Positive Real Axis</strong>.<br/>
+          Therefore, Principal Argument <span class="font-mono font-bold text-amber-600 dark:text-amber-400">θ = 0 rad = 0°</span>.`;
+        } else if (y === 0 && x < 0) {
+          argExplanation = `Since <span class="font-mono">y = 0</span> and <span class="font-mono">x &lt; 0</span>, <span class="font-mono">z</span> lies on the <strong>Negative Real Axis</strong>.<br/>
+          Therefore, Principal Argument <span class="font-mono font-bold text-amber-600 dark:text-amber-400">θ = π rad = 180°</span>.`;
+        } else {
+          const ratio = Math.abs(y / x);
+          const alphaRad = Math.atan(ratio);
+          const alphaDeg = radToDeg(alphaRad);
+          let ruleFormula = '';
+          let ruleSub = '';
+
+          if (x > 0 && y > 0) {
+            ruleFormula = 'Quadrant I rule: θ = α';
+            ruleSub = `θ = ${fmtNum(alphaRad, 4)} rad (${fmtNum(alphaDeg, 2)}°)`;
+          } else if (x < 0 && y > 0) {
+            ruleFormula = 'Quadrant II rule: θ = π - α';
+            ruleSub = `θ = ${fmtNum(Math.PI, 4)} - ${fmtNum(alphaRad, 4)} = ${fmtNum(thetaRad, 4)} rad (${fmtNum(thetaDeg, 2)}°)`;
+          } else if (x < 0 && y < 0) {
+            ruleFormula = 'Quadrant III rule: θ = -(π - α)';
+            ruleSub = `θ = -(${fmtNum(Math.PI, 4)} - ${fmtNum(alphaRad, 4)}) = ${fmtNum(thetaRad, 4)} rad (${fmtNum(thetaDeg, 2)}°)`;
+          } else {
+            ruleFormula = 'Quadrant IV rule: θ = -α';
+            ruleSub = `θ = -${fmtNum(alphaRad, 4)} rad (${fmtNum(thetaDeg, 2)}°)`;
+          }
+
+          argExplanation = `
+            First, find the acute reference angle <span class="font-mono">α = tan⁻¹(|y / x|)</span>:
+            <div class="mt-2 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 font-mono text-xs sm:text-sm space-y-1.5 border border-slate-200/70 dark:border-slate-700/70">
+              <div>α = tan⁻¹(|${fmtNum(y)} / ${fmtNum(x)}|) = tan⁻¹(${fmtNum(ratio, 4)}) = ${fmtNum(alphaRad, 4)} rad (${fmtNum(alphaDeg, 2)}°)</div>
+              <div class="text-slate-600 dark:text-slate-300">${ruleFormula}</div>
+              <div class="font-bold text-amber-600 dark:text-amber-400">Principal Argument: ${ruleSub}</div>
+            </div>`;
+        }
+
+        html += buildStepCard(
+          "Step 3",
+          "Determine Principal Argument θ = Arg(z) ∈ (-π, π]",
+          argExplanation
+        );
+
+        html += buildStepCard(
+          "Step 4",
+          "Write Final Polar & Exponential Forms",
+          r === 0
+            ? `Since <span class="font-mono">r = 0</span>, <span class="font-mono font-bold">z = 0</span>.`
+            : `Substitute <span class="font-mono">r = ${fmtNum(r, 4)}</span> and <span class="font-mono">θ = ${fmtNum(thetaRad, 4)} rad (${fmtNum(thetaDeg, 2)}°)</span>:<br/>
+              <div class="mt-2 p-3 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 font-mono text-xs sm:text-sm space-y-1.5 border border-indigo-200/70 dark:border-indigo-800/60">
+                <div><strong>Polar Form:</strong> z = ${fmtNum(r, 4)}(cos ${fmtNum(thetaDeg, 2)}° + i sin ${fmtNum(thetaDeg, 2)}°)</div>
+                <div><strong>Exponential Form:</strong> z = ${fmtNum(r, 4)} · e^(i · ${fmtNum(thetaRad, 4)})</div>
+              </div>`
+        );
+      } else {
+        // POLAR / EXPONENTIAL -> RECTANGULAR STEPS
+        const formLabel = inputMode === 'polar' ? 'Polar Form' : 'Exponential Form';
+        html += buildStepCard(
+          "Step 1",
+          `Extract Modulus (r) and Principal Argument (θ) from ${formLabel}`,
+          `From the given ${formLabel.toLowerCase()}:<br/>
+           • Modulus: <span class="font-mono font-semibold">r = ${fmtNum(r, 4)}</span><br/>
+           • Principal Argument: <span class="font-mono font-semibold">θ = ${fmtNum(thetaDeg, 2)}° = ${fmtNum(thetaRad, 4)} radians</span>`
+        );
+
+        const cosVal = cleanZero(Math.cos(thetaRad));
+        const sinVal = cleanZero(Math.sin(thetaRad));
+
+        html += buildStepCard(
+          "Step 2",
+          "Compute Real (x) and Imaginary (y) Components",
+          `Using Euler's trigonometric expansion <span class="font-mono">z = r(cos θ + i sin θ) = r cos θ + i(r sin θ)</span>:
+           <div class="mt-2 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 font-mono text-xs sm:text-sm space-y-1.5 border border-slate-200/70 dark:border-slate-700/70">
+             <div>x = r cos θ = ${fmtNum(r, 4)} × cos(${fmtNum(thetaDeg, 2)}°) = ${fmtNum(r, 4)} × (${fmtNum(cosVal, 4)}) = <strong class="text-indigo-600 dark:text-indigo-400">${fmtNum(x, 4)}</strong></div>
+             <div>y = r sin θ = ${fmtNum(r, 4)} × sin(${fmtNum(thetaDeg, 2)}°) = ${fmtNum(r, 4)} × (${fmtNum(sinVal, 4)}) = <strong class="text-indigo-600 dark:text-indigo-400">${fmtNum(y, 4)}</strong></div>
+           </div>`
+        );
+
+        html += buildStepCard(
+          "Step 3",
+          "Write Final Rectangular (Cartesian) Form",
+          `Combining <span class="font-mono">z = x + iy</span> gives:
+           <div class="mt-2 p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 font-mono text-sm font-bold text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/60">
+             z = ${formatComplexRect(x, y, 4)} &nbsp; (${loc.label})
+           </div>`
+        );
+      }
+
+      container.innerHTML = html;
+    }
+
+    function buildStepCard(badgeText, title, bodyHtml) {
+      return `
+        <div class="p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/80 shadow-xs">
+          <div class="flex items-center gap-2.5 mb-2">
+            <span class="px-2.5 py-0.5 rounded-lg bg-indigo-600 text-white font-mono text-xs font-bold">${badgeText}</span>
+            <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">${title}</h3>
+          </div>
+          <div class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed pl-0 sm:pl-1">
+            ${bodyHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 5. CLASS WORK TEST SUITE RENDERER
+    // =========================================================================
+    function renderClassWorkProblems() {
+      const list = document.getElementById('problems-list');
+      list.innerHTML = CLASS_WORK_PROBLEMS.map((p) => `
+        <div class="p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/40 hover:border-indigo-300 dark:hover:border-indigo-700 transition">
+          <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-lg bg-slate-900 dark:bg-slate-700 text-white font-mono text-xs font-bold">Problem #${p.id}</span>
+                <span class="text-xs font-semibold text-indigo-600 dark:text-indigo-400">${p.tag}</span>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">✓ Hand-Verified</span>
+              </div>
+              <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white pt-0.5">${p.statement}</h3>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+              <button onclick="loadClassProblem(${p.id})" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">
+                Load into Playground
+              </button>
+            </div>
+          </div>
+
+          <!-- Hand Calculation Verification Box -->
+          <div class="mt-3.5 pt-3 border-t border-slate-200/80 dark:border-slate-700/80 grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs">
+            <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800">
+              <span class="font-bold text-slate-700 dark:text-slate-300 block mb-0.5">Hand Calculation (Step A):</span>
+              <span class="font-mono text-slate-600 dark:text-slate-400">${p.handSummary.r}</span>
+            </div>
+            <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800">
+              <span class="font-bold text-slate-700 dark:text-slate-300 block mb-0.5">Hand Calculation (Step B):</span>
+              <span class="font-mono text-slate-600 dark:text-slate-400">${p.handSummary.theta}</span>
+            </div>
+            <div class="p-2.5 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/50">
+              <span class="font-bold text-indigo-800 dark:text-indigo-300 block mb-0.5">Verified Result 1:</span>
+              <span class="font-mono font-semibold text-slate-900 dark:text-white">${p.handSummary.polar}</span>
+            </div>
+            <div class="p-2.5 rounded-xl bg-violet-50/70 dark:bg-violet-950/30 border border-violet-100 dark:border-violet-900/50">
+              <span class="font-bold text-violet-800 dark:text-violet-300 block mb-0.5">Verified Result 2:</span>
+              <span class="font-mono font-semibold text-slate-900 dark:text-white">${p.handSummary.exp}</span>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function loadClassProblem(id) {
+      const prob = CLASS_WORK_PROBLEMS.find(p => p.id === id);
+      if (!prob) return;
+
+      if (prob.mode === 'rect') {
+        setInputMode('rect');
+        updateFromRectangular(prob.x, prob.y, true);
+      } else {
+        setInputMode('polar');
+        setAngleUnit('deg');
+        updateFromPolar(prob.r, degToRad(prob.thetaDeg), true);
+      }
+
+      switchTab('playground');
+      showToast(`Loaded Class Work Problem #${prob.id}`);
+    }
+
+    // =========================================================================
+    // 6. INTERACTIVE HTML5 CANVAS ARGAND PLANE
+    // =========================================================================
+    const canvas = document.getElementById('argand-canvas');
+    const ctx = canvas.getContext('2d');
+
+    function resizeCanvas() {
+      const wrapper = document.getElementById('canvas-wrapper');
+      if (!wrapper) return;
+      const rect = wrapper.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(260, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(260, Math.floor(rect.height * dpr));
+      drawArgandPlane();
+    }
+
+    function computeDynamicRange() {
+      const maxCoord = Math.max(Math.abs(state.x), Math.abs(state.y), state.r);
+      if (maxCoord <= 5) return 6;
+      if (maxCoord <= 9) return 10;
+      if (maxCoord <= 18) return 20;
+      return Math.ceil(maxCoord * 1.25);
+    }
+
+    function drawArgandPlane() {
+      if (!ctx || canvas.width === 0) return;
+      const isDark = document.documentElement.classList.contains('dark');
+      const dpr = window.devicePixelRatio || 1;
+      const W = canvas.width;
+      const H = canvas.height;
+      const cx = W / 2;
+      const cy = H / 2;
+
+      const range = computeDynamicRange();
+      state.canvasRange = range;
+      document.getElementById('canvas-scale-label').textContent = `Range: ±${range} units`;
+
+      const padding = 34 * dpr;
+      const usableHalf = Math.min(cx, cy) - padding;
+      const scale = usableHalf / range; // pixels per unit
+
+      const toPxX = (val) => cx + val * scale;
+      const toPxY = (val) => cy - val * scale;
+
+      // Clear background
+      ctx.fillStyle = isDark ? '#020617' : '#f8fafc';
+      ctx.fillRect(0, 0, W, H);
+
+      // Determine grid step
+      const step = range <= 6 ? 1 : range <= 12 ? 2 : Math.ceil(range / 6);
+
+      // Draw minor/major grid lines
+      ctx.lineWidth = 1 * dpr;
+      ctx.strokeStyle = isDark ? 'rgba(51, 65, 85, 0.45)' : 'rgba(203, 213, 225, 0.7)';
+      ctx.font = `${10 * dpr}px "JetBrains Mono", monospace`;
+      ctx.fillStyle = isDark ? '#64748b' : '#94a3b8';
+
+      for (let i = -range; i <= range; i += step) {
+        if (i === 0) continue;
+        const px = toPxX(i);
+        const py = toPxY(i);
+
+        // Vertical grid line
+        ctx.beginPath();
+        ctx.moveTo(px, padding / 2);
+        ctx.lineTo(px, H - padding / 2);
+        ctx.stroke();
+
+        // Horizontal grid line
+        ctx.beginPath();
+        ctx.moveTo(padding / 2, py);
+        ctx.lineTo(W - padding / 2, py);
+        ctx.stroke();
+
+        // Tick labels
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText(i.toString(), px, cy + 5 * dpr);
+
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`${i}i`, cx - 6 * dpr, py);
+      }
+
+      // Draw Main Real (X) & Imaginary (Y) Axes
+      ctx.lineWidth = 1.75 * dpr;
+      ctx.strokeStyle = isDark ? '#64748b' : '#475569';
+
+      // Real Axis
+      ctx.beginPath();
+      ctx.moveTo(padding / 2, cy);
+      ctx.lineTo(W - padding / 2, cy);
+      ctx.stroke();
+
+      // Imaginary Axis
+      ctx.beginPath();
+      ctx.moveTo(cx, padding / 2);
+      ctx.lineTo(cx, H - padding / 2);
+      ctx.stroke();
+
+      // Axis Titles
+      ctx.font = `600 ${11 * dpr}px "Inter", sans-serif`;
+      ctx.fillStyle = isDark ? '#cbd5e1' : '#334155';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText('Re(z)', W - 10 * dpr, cy - 6 * dpr);
+
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      ctx.fillText('Im(z)', cx + 8 * dpr, 10 * dpr);
+
+      // Origin Label
+      ctx.font = `${10 * dpr}px "JetBrains Mono", monospace`;
+      ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'top';
+      ctx.fillText('O', cx - 6 * dpr, cy + 5 * dpr);
+
+      const zx = toPxX(state.x);
+      const zy = toPxY(state.y);
+
+      // Optional: Draw Conjugate z̄ = (x, -y)
+      const showConj = document.getElementById('toggle-conjugate').checked;
+      if (showConj && state.y !== 0) {
+        const czy = toPxY(-state.y);
+        ctx.save();
+        ctx.setLineDash([4 * dpr, 4 * dpr]);
+        ctx.strokeStyle = '#10b981';
+        ctx.lineWidth = 1.5 * dpr;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(zx, czy);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = '#10b981';
+        ctx.beginPath();
+        ctx.arc(zx, czy, 5 * dpr, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.font = `600 ${11 * dpr}px "JetBrains Mono", monospace`;
+        ctx.textAlign = state.x >= 0 ? 'left' : 'right';
+        ctx.textBaseline = -state.y >= 0 ? 'bottom' : 'top';
+        const offsetX = state.x >= 0 ? 8 * dpr : -8 * dpr;
+        const offsetY = -state.y >= 0 ? -6 * dpr : 6 * dpr;
+        ctx.fillText(`z̄ (${fmtNum(state.x, 2)}, ${fmtNum(-state.y, 2)})`, zx + offsetX, czy + offsetY);
+      }
+
+      // Draw Dashed Projection Lines to Real & Imaginary Axes
+      if (state.r > 0) {
+        ctx.save();
+        ctx.setLineDash([4 * dpr, 4 * dpr]);
+        ctx.strokeStyle = isDark ? 'rgba(129, 140, 248, 0.5)' : 'rgba(79, 70, 229, 0.45)';
+        ctx.lineWidth = 1.3 * dpr;
+
+        // Vertical drop to Re axis
+        ctx.beginPath();
+        ctx.moveTo(zx, zy);
+        ctx.lineTo(zx, cy);
+        ctx.stroke();
+
+        // Horizontal drop to Im axis
+        ctx.beginPath();
+        ctx.moveTo(zx, zy);
+        ctx.lineTo(cx, zy);
+        ctx.stroke();
+        ctx.restore();
+
+        // Draw Reference Circle of radius r (subtle)
+        ctx.save();
+        ctx.strokeStyle = isDark ? 'rgba(99, 102, 241, 0.14)' : 'rgba(79, 70, 229, 0.12)';
+        ctx.lineWidth = 1.2 * dpr;
+        ctx.beginPath();
+        ctx.arc(cx, cy, state.r * scale, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+
+        // Draw Principal Argument Arc θ
+        const arcRadius = Math.min(34 * dpr, state.r * scale * 0.45);
+        if (arcRadius > 6 * dpr && Math.abs(state.thetaRad) > 0.02) {
+          ctx.save();
+          ctx.strokeStyle = '#f59e0b';
+          ctx.fillStyle = 'rgba(245, 158, 11, 0.16)';
+          ctx.lineWidth = 2 * dpr;
+
+          // Canvas angles go clockwise, so negate mathematical thetaRad
+          const startAng = 0;
+          const endAng = -state.thetaRad;
+          const counterClockwise = state.thetaRad > 0;
+
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.arc(cx, cy, arcRadius, startAng, endAng, counterClockwise);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.arc(cx, cy, arcRadius, startAng, endAng, counterClockwise);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Draw Vector Arrow from Origin to z
+        drawArrow(ctx, cx, cy, zx, zy, '#4f46e5', 2.6 * dpr, dpr);
+
+        // Modulus Label r along midpoint of vector
+        const midX = (cx + zx) / 2;
+        const midY = (cy + zy) / 2;
+        ctx.font = `600 ${10.5 * dpr}px "JetBrains Mono", monospace`;
+        ctx.fillStyle = isDark ? '#a5b4fc' : '#4338ca';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText(`r=${fmtNum(state.r, 2)}`, midX, midY - 6 * dpr);
+      }
+
+      // Draw Draggable Point Handle at z
+      ctx.fillStyle = '#4f46e5';
+      ctx.beginPath();
+      ctx.arc(zx, zy, 6.5 * dpr, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2 * dpr;
+      ctx.stroke();
+
+      // Coordinate Label near z
+      ctx.font = `700 ${11.5 * dpr}px "JetBrains Mono", monospace`;
+      ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
+      ctx.textAlign = state.x >= 0 ? 'left' : 'right';
+      ctx.textBaseline = state.y >= 0 ? 'bottom' : 'top';
+      const labelOffsetX = state.x >= 0 ? 10 * dpr : -10 * dpr;
+      const labelOffsetY = state.y >= 0 ? -8 * dpr : 8 * dpr;
+      ctx.fillText(`z (${fmtNum(state.x, 2)}, ${fmtNum(state.y, 2)})`, zx + labelOffsetX, zy + labelOffsetY);
+    }
+
+    function drawArrow(context, fromX, fromY, toX, toY, color, lineWidth, dpr) {
+      const headLen = 11 * dpr;
+      const dx = toX - fromX;
+      const dy = toY - fromY;
+      const angle = Math.atan2(dy, dx);
+
+      context.save();
+      context.strokeStyle = color;
+      context.fillStyle = color;
+      context.lineWidth = lineWidth;
+      context.lineCap = 'round';
+
+      context.beginPath();
+      context.moveTo(fromX, fromY);
+      context.lineTo(toX, toY);
+      context.stroke();
+
+      context.beginPath();
+      context.moveTo(toX, toY);
+      context.lineTo(toX - headLen * Math.cos(angle - Math.PI / 6), toY - headLen * Math.sin(angle - Math.PI / 6));
+      context.lineTo(toX - headLen * Math.cos(angle + Math.PI / 6), toY - headLen * Math.sin(angle + Math.PI / 6));
+      context.closePath();
+      context.fill();
+      context.restore();
+    }
+
+    // Canvas Pointer / Touch Dragging Interaction
+    function pointerEventToComplex(e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+
+      const dpr = window.devicePixelRatio || 1;
+      const px = (clientX - rect.left) * dpr;
+      const py = (clientY - rect.top) * dpr;
+
+      const W = canvas.width;
+      const H = canvas.height;
+      const cx = W / 2;
+      const cy = H / 2;
+      const padding = 34 * dpr;
+      const usableHalf = Math.min(cx, cy) - padding;
+      const scale = usableHalf / state.canvasRange;
+
+      let x = (px - cx) / scale;
+      let y = (cy - py) / scale;
+
+      // Clamp to visible plane range
+      x = Math.max(-state.canvasRange, Math.min(state.canvasRange, x));
+      y = Math.max(-state.canvasRange, Math.min(state.canvasRange, y));
+
+      // Optional snap to 0.5 grid
+      if (document.getElementById('toggle-snap').checked) {
+        x = Math.round(x * 2) / 2;
+        y = Math.round(y * 2) / 2;
+      } else {
+        x = Math.round(x * 100) / 100;
+        y = Math.round(y * 100) / 100;
+      }
+
+      state.exactLabelHint = null;
+      updateFromRectangular(x, y, true);
+    }
+
+    canvas.addEventListener('mousedown', (e) => {
+      state.isDragging = true;
+      pointerEventToComplex(e);
+    });
+    window.addEventListener('mousemove', (e) => {
+      if (!state.isDragging) return;
+      pointerEventToComplex(e);
+    });
+    window.addEventListener('mouseup', () => {
+      state.isDragging = false;
+    });
+
+    canvas.addEventListener('touchstart', (e) => {
+      state.isDragging = true;
+      pointerEventToComplex(e);
+    }, { passive: true });
+    canvas.addEventListener('touchmove', (e) => {
+      if (!state.isDragging) return;
+      pointerEventToComplex(e);
+    }, { passive: true });
+    window.addEventListener('touchend', () => {
+      state.isDragging = false;
+    });
+
+    // =========================================================================
+    // 7. UI NAVIGATION, THEME, MODAL & CLIPBOARD HELPERS
+    // =========================================================================
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+      document.getElementById(`section-${tabName}`).classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.className = "tab-btn px-3.5 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap transition";
+      });
+      const activeBtn = document.getElementById(`tab-btn-${tabName}`);
+      activeBtn.className = "tab-btn px-3.5 py-2 rounded-xl bg-indigo-600 text-white shadow-sm whitespace-nowrap transition";
+
+      if (tabName === 'playground') {
+        resizeCanvas();
+      }
+    }
+
+    function toggleTheme() {
+      const htmlEl = document.documentElement;
+      htmlEl.classList.toggle('dark');
+      drawArgandPlane();
+    }
+
+    function toggleEditStudentModal() {
+      const modal = document.getElementById('student-modal');
+      modal.classList.toggle('hidden');
+      modal.classList.toggle('flex');
+    }
+
+    function saveStudentDetails() {
+      const name = document.getElementById('input-student-name').value.trim() || 'Student';
+      const roll = document.getElementById('input-student-roll').value.trim() || 'Roll No';
+      const div = document.getElementById('input-student-div').value.trim() || 'Div';
+
+      document.getElementById('disp-student-name').textContent = name;
+      document.getElementById('disp-student-roll').textContent = roll;
+      document.getElementById('disp-student-div').textContent = div;
+
+      toggleEditStudentModal();
+      showToast('Student details updated');
+    }
+
+    function copyText(elementId) {
+      const text = document.getElementById(elementId).textContent;
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand('copy');
+        showToast(`Copied: ${text}`);
+      } catch (err) {
+        showToast('Unable to copy text');
+      }
+      document.body.removeChild(temp);
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = msg;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 2400);
+    }
+
+    // =========================================================================
+    // 8. INITIALIZATION ON WINDOW LOAD
+    // =========================================================================
+    window.addEventListener('resize', resizeCanvas);
+    window.onload = function () {
+      renderClassWorkProblems();
+      updateFromRectangular(3, 4, true);
+      resizeCanvas();
+    };
+  </script>
+</body>
+</html>
